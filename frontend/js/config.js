@@ -3,7 +3,7 @@
 // (Render / Koyeb) y LOCAL_API_BASE para el desarrollo en tu equipo.
 
 const LOCAL_API_BASE = 'http://localhost:8000';
-const PRODUCTION_API_BASE = 'https://your-backend.onrender.com';
+const PRODUCTION_API_BASE = 'https://sonora-amu4.onrender.com';
 const API_BASE_KEY = 'ytm-api-base';
 
 export function getDefaultApiBase() {
@@ -48,7 +48,7 @@ export const APP_VERSION = '0.4.0';
 
 // Nombres de caché compartidos con sw.js (mantener sincronizados).
 export const CACHE_NAMES = {
-  shell: 'ytm-shell-v6',
+  shell: 'ytm-shell-v7',
   audio: 'ytm-audio-v1',
   covers: 'ytm-covers-v1',
 };

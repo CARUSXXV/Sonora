@@ -4,7 +4,7 @@
 //    respetando la cabecera Range (indispensable en Android/iOS en modo avión).
 // 3) Carátulas: Cache-First con fallback a red.
 
-const SHELL_CACHE = 'ytm-shell-v6';
+const SHELL_CACHE = 'ytm-shell-v7';
 const AUDIO_CACHE = 'ytm-audio-v1';
 const COVERS_CACHE = 'ytm-covers-v1';
 
