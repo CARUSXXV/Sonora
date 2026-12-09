@@ -72,13 +72,13 @@ localStorage.setItem('ytm-api-base', 'https://tu-backend.onrender.com');
 
 ### Prueba rápida en teléfono sin GitHub (`cloudflared`)
 
-Para usar HTTPS, instalar la PWA y probar el modo offline en el móvil directamente desde tu PC:
+Para usar HTTPS, instalar la PWA y probar el modo offline en el móvil directamente desde tu PC (sin cookies ni despliegue previo):
 
 ```bash
 # Terminal 1: backend permitiendo el túnel HTTPS
 cd backend && ALLOWED_ORIGIN_REGEX='https://.*' .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
 
-# Terminal 2: frontend
+# Terminal 2: frontend (opcional si ya usas Vercel)
 python3 -m http.server 5500 --bind 0.0.0.0 -d frontend
 
 # Terminales 3 y 4: túneles gratuitos sin cuenta
@@ -86,7 +86,7 @@ cloudflared tunnel --no-autoupdate --url http://localhost:8000
 cloudflared tunnel --no-autoupdate --url http://localhost:5500
 ```
 
-Abre la URL del frontend en tu teléfono y configura la URL del backend desde el botón de estado del servidor en la esquina superior derecha. Consulta [PLAN_DESPLIEGUE_MOVIL.md](PLAN_DESPLIEGUE_MOVIL.md) para más detalles.
+> **Modo híbrido recomendado:** si ya desplegaste el frontend en Vercel (`https://sonora-frontend-blue.vercel.app`), solo necesitas levantar el backend (`:8000`) y **un único túnel** (`cloudflared` → `:8000`) cuando quieras descargar canciones nuevas sin usar cookies de YouTube. Consulta [PLAN_DESPLIEGUE_MOVIL.md](PLAN_DESPLIEGUE_MOVIL.md) para más detalles.
 
 ---
 

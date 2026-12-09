@@ -4,7 +4,30 @@ Esta guía explica paso a paso cómo subir la aplicación a internet (gratis) y 
 
 ---
 
-## Opción rápida sin GitHub ni nube: Túnel temporal con `cloudflared`
+## Flujo recomendado sin cookies: Vercel permanente + túnel solo para descargar
+
+Si no quieres configurar `YT_COOKIES_B64` en Render, la forma más cómoda es usar **Vercel de forma permanente** y encender el backend local en tu PC **únicamente cuando quieras descargar playlists nuevas**:
+
+1. **En tu teléfono (siempre):** abre e instala la PWA desde **https://sonora-frontend-blue.vercel.app**. Toda la música que descargues se reproduce offline en cualquier momento, incluso con tu PC apagado.
+2. **Cuando quieras descargar música nueva en tu PC:**
+   ```bash
+   # Terminal 1: backend permitiendo el túnel HTTPS
+   cd backend && ALLOWED_ORIGIN_REGEX='https://.*' .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+   # Terminal 2: un único túnel para el backend
+   cloudflared tunnel --no-autoupdate --url http://localhost:8000
+   ```
+   *(Si no tienes `cloudflared` instalado globalmente, descárgalo en `/tmp/cloudflared`:)*
+   ```bash
+   curl -sL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /tmp/cloudflared
+   chmod +x /tmp/cloudflared
+   ```
+3. **En la app del teléfono:** toca la píldora superior derecha (**Servidor y Almacenamiento**), pega la URL `https://...trycloudflare.com` que imprimió el túnel y pulsa **Guardar y probar**.
+4. **Descarga tus canciones** y, al terminar, ya puedes cerrar los procesos de tu PC.
+
+---
+
+## Opción rápida sin GitHub ni nube: Túnel temporal completo (`cloudflared`)
 
 Si todavía no quieres subir el código a GitHub ni configurar Render/Vercel, puedes exponer tu servidor local por **HTTPS** en segundos usando **Cloudflare Quick Tunnel** (gratis, sin cuenta):
 
