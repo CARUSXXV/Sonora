@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+yt-dlp
+httpx
+cachetools
+python-dotenv

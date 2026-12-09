@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Sonora</title>
+    <meta name="description" content="Reproductor móvil de playlists sin anuncios y con modo offline." />
+
+    <meta name="theme-color" content="#030303" />
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- iOS / Apple PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Sonora" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z" />
+      </symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24">
+        <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+      </symbol>
+      <symbol id="icon-next" viewBox="0 0 24 24">
+        <path d="M6 5v14l9-7zM16 5h2v14h-2z" />
+      </symbol>
+      <symbol id="icon-prev" viewBox="0 0 24 24">
+        <path d="M18 5v14l-9-7zM6 5h2v14H6z" />
+      </symbol>
+      <symbol id="icon-shuffle" viewBox="0 0 24 24">
+        <path
+          d="M16 3h4v4h-2V5.41l-4.29 4.3-1.42-1.42L16.59 4H16V3zM4 5h3.17l3.54 3.54-1.42 1.42L6.17 7H4V5zm12 12h.59l-4.3-4.29 1.42-1.42L18 15.59V14h2v6h-6v-2h2zM4 17h2.17l12-12H20v2h-1.17l-12 12H4v-2z"
+        />
+      </symbol>
+      <symbol id="icon-repeat" viewBox="0 0 24 24">
+        <path
+          d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"
+        />
+      </symbol>
+      <symbol id="icon-repeat-one" viewBox="0 0 24 24">
+        <path
+          d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zM13 15V9h-1l-2 1v1h1.5v4H13z"
+        />
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3v10.59l3.29-3.3 1.42 1.42L12 17.41l-4.71-4.7 1.42-1.42L12 14.59V3h0zM5 19h14v2H5z" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+      </symbol>
+      <symbol id="icon-cloud" viewBox="0 0 24 24">
+        <path
+          d="M18.35 9.04A5.5 5.5 0 0 0 7.4 8.05 4.5 4.5 0 0 0 7 17h11a4 4 0 0 0 .35-7.96zM18 15H7a2.5 2.5 0 0 1-.25-4.99l.98-.1.33-.93a3.5 3.5 0 0 1 6.65.85l.2.78.8.08A2 2 0 0 1 18 15z"
+        />
+      </symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
+      </symbol>
+      <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24">
+        <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" />
+      </symbol>
+      <symbol id="icon-paste" viewBox="0 0 24 24">
+        <path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+      </symbol>
+      <symbol id="icon-music" viewBox="0 0 24 24">
+        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+      </symbol>
+      <symbol id="icon-sliders" viewBox="0 0 24 24">
+        <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" />
+      </symbol>
+      <symbol id="icon-logo" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path class="logo-cut" d="M10 8v8l6-4z" />
+      </symbol>
+    </svg>
+
+    <div class="app">
+      <header class="topbar">
+        <button id="brandHomeBtn" class="brand" type="button" aria-label="Ir a Mis playlists">
+          <svg class="brand-logo" aria-hidden="true"><use href="#icon-logo" /></svg>
+          <span class="brand-name">Sonora</span>
+        </button>
+
+        <button
+          id="serverStatus"
+          class="server-status"
+          type="button"
+          data-state="checking"
+          aria-label="Estado del servidor y ajustes"
+          title="Ajustes y estado del servidor"
+        >
+          <span class="server-dot" aria-hidden="true"></span>
+          <span id="serverStatusLabel" class="server-label">Conectando...</span>
+          <svg class="server-gear" aria-hidden="true"><use href="#icon-sliders" /></svg>
+        </button>
+      </header>
+
+      <section class="url-bar" aria-label="Cargar playlist">
+        <form id="loadForm" class="url-form" autocomplete="off">
+          <div class="url-input-wrap">
+            <input
+              id="playlistUrl"
+              class="url-input"
+              type="url"
+              inputmode="url"
+              placeholder="Pega enlace de playlist de YT Music"
+              aria-label="Enlace de playlist"
+              spellcheck="false"
+            />
+            <button
+              id="urlActionBtn"
+              class="url-action-btn"
+              type="button"
+              data-mode="paste"
+              aria-label="Pegar enlace del portapapeles"
+              title="Pegar enlace"
+            >
+              <svg class="icon icon-paste" aria-hidden="true"><use href="#icon-paste" /></svg>
+              <svg class="icon icon-close" aria-hidden="true"><use href="#icon-close" /></svg>
+            </button>
+          </div>
+          <button id="loadBtn" class="btn-primary" type="submit">
+            <span class="btn-label">Cargar</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <p id="loadHint" class="load-hint" hidden></p>
+      </section>
+
+      <main class="content">
+        <section id="savedSection" class="saved-section" aria-labelledby="savedTitle">
+          <div class="section-head">
+            <h2 id="savedTitle" class="section-title">Mis playlists</h2>
+            <p id="storageInfo" class="storage-info" hidden></p>
+          </div>
+          <div id="playlistList" class="playlist-list"></div>
+          <div id="savedEmpty" class="empty-card">
+            <div class="empty-icon-wrap" aria-hidden="true">
+              <svg class="icon"><use href="#icon-music" /></svg>
+            </div>
+            <p class="empty-title">Tu biblioteca está vacía</p>
+            <p class="empty-text">
+              Pega arriba un enlace de playlist de YouTube Music para escucharla sin anuncios y
+              descargarla para modo avión.
+            </p>
+          </div>
+        </section>
+
+        <section id="playlistView" class="playlist-view" aria-labelledby="playlistTitle" hidden>
+          <div class="playlist-nav">
+            <button id="backToLibraryBtn" class="btn-back" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left" /></svg>
+              <span>Mis playlists</span>
+            </button>
+          </div>
+          <div class="playlist-head">
+            <div class="playlist-head-text">
+              <h2 id="playlistTitle" class="playlist-title"></h2>
+              <p id="playlistMeta" class="playlist-meta muted"></p>
+            </div>
+            <div class="playlist-utility-btns">
+              <button
+                id="refreshPlaylistBtn"
+                class="icon-btn"
+                type="button"
+                aria-label="Actualizar playlist"
+                title="Actualizar canciones desde YouTube Music"
+              >
+                <svg class="icon" aria-hidden="true"><use href="#icon-refresh" /></svg>
+              </button>
+              <button
+                id="deletePlaylistBtn"
+                class="icon-btn icon-btn-danger"
+                type="button"
+                aria-label="Eliminar playlist"
+                title="Eliminar playlist"
+              >
+                <svg class="icon" aria-hidden="true"><use href="#icon-trash" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="playlist-cta-row">
+            <button id="playPlaylistBtn" class="btn-play-all" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-play" /></svg>
+              <span>Reproducir</span>
+            </button>
+            <button
+              id="downloadPlaylist"
+              class="btn-ghost"
+              type="button"
+              data-hook="download-playlist"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
+              <span>Descargar</span>
+            </button>
+          </div>
+
+          <div id="trackFilterWrap" class="track-filter-wrap" hidden>
+            <svg class="icon track-filter-icon" aria-hidden="true"><use href="#icon-search" /></svg>
+            <input
+              id="trackFilter"
+              class="track-filter-input"
+              type="search"
+              placeholder="Buscar canción o artista..."
+              aria-label="Filtrar canciones en esta playlist"
+              autocomplete="off"
+            />
+          </div>
+
+          <ol id="trackList" class="track-list"></ol>
+          <p id="trackEmpty" class="empty-text" hidden>
+            Esta playlist no tiene canciones disponibles.
+          </p>
+          <p id="trackFilterEmpty" class="empty-text" hidden>
+            No hay canciones que coincidan con tu búsqueda.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mini-player fijo -->
+    <div id="miniPlayer" class="mini-player" hidden>
+      <div class="mini-progress" aria-hidden="true">
+        <div id="miniProgressFill" class="mini-progress-fill"></div>
+      </div>
+      <div class="mini-body">
+        <button
+          id="miniOpen"
+          class="mini-open"
+          type="button"
+          aria-label="Abrir reproductor"
+        >
+          <span class="mini-cover-wrap">
+            <img id="miniCover" class="mini-cover" src="assets/icons/icon-192.png" alt="" />
+          </span>
+          <span class="mini-text">
+            <span id="miniTitle" class="mini-title">Sin reproducción</span>
+            <span id="miniArtist" class="mini-artist"></span>
+          </span>
+        </button>
+        <div class="mini-actions">
+          <button
+            id="miniToggle"
+            class="icon-btn mini-toggle"
+            type="button"
+            aria-label="Reproducir o pausar"
+            data-playing="false"
+            data-loading="false"
+          >
+            <svg class="icon icon-play" aria-hidden="true"><use href="#icon-play" /></svg>
+            <svg class="icon icon-pause" aria-hidden="true"><use href="#icon-pause" /></svg>
+            <span class="spinner btn-spinner" aria-hidden="true"></span>
+          </button>
+          <button
+            id="miniNext"
+            class="icon-btn mini-next"
+            type="button"
+            aria-label="Siguiente canción"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#icon-next" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reproductor expandido (bottom sheet) -->
+    <div id="playerSheet" class="player-sheet" hidden>
+      <div id="sheetBackdrop" class="sheet-backdrop"></div>
+      <div
+        id="sheetPanel"
+        class="sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Reproductor"
+        tabindex="-1"
+      >
+        <div class="sheet-top">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <span id="sheetStatusBadge" class="sheet-status-badge" data-offline="false">Streaming</span>
+          <button id="sheetClose" class="sheet-close icon-btn" type="button" aria-label="Cerrar reproductor">
+            <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+          </button>
+        </div>
+
+        <div class="sheet-art">
+          <div id="sheetArtBg" class="sheet-art-bg" aria-hidden="true"></div>
+          <img id="sheetCover" class="sheet-cover" src="assets/icons/icon-512.png" alt="" />
+        </div>
+
+        <div class="sheet-info">
+          <h1 id="sheetTitle" class="sheet-title">Sin reproducción</h1>
+          <p id="sheetArtist" class="sheet-artist"></p>
+        </div>
+
+        <div class="progress-block">
+          <input
+            id="seekBar"
+            class="seek-bar"
+            type="range"
+            min="0"
+            max="1000"
+            step="1"
+            value="0"
+            aria-label="Progreso de la canción"
+          />
+          <div class="time-row">
+            <span id="currentTime">0:00</span>
+            <span id="totalTime">0:00</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button
+            id="shuffleBtn"
+            class="icon-btn control-btn"
+            type="button"
+            aria-label="Aleatorio"
+            aria-pressed="false"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#icon-shuffle" /></svg>
+          </button>
+          <button id="prevBtn" class="icon-btn control-btn" type="button" aria-label="Anterior">
+            <svg class="icon" aria-hidden="true"><use href="#icon-prev" /></svg>
+          </button>
+          <button
+            id="playBtn"
+            class="play-btn"
+            type="button"
+            aria-label="Reproducir o pausar"
+            data-playing="false"
+            data-loading="false"
+          >
+            <svg class="icon icon-play" aria-hidden="true"><use href="#icon-play" /></svg>
+            <svg class="icon icon-pause" aria-hidden="true"><use href="#icon-pause" /></svg>
+            <span class="spinner play-spinner" aria-hidden="true"></span>
+          </button>
+          <button id="nextBtn" class="icon-btn control-btn" type="button" aria-label="Siguiente">
+            <svg class="icon" aria-hidden="true"><use href="#icon-next" /></svg>
+          </button>
+          <button
+            id="repeatBtn"
+            class="icon-btn control-btn"
+            type="button"
+            aria-label="Repetir"
+            aria-pressed="false"
+            data-repeat="off"
+          >
+            <svg class="icon icon-repeat" aria-hidden="true"><use href="#icon-repeat" /></svg>
+            <svg class="icon icon-repeat-one" aria-hidden="true"><use href="#icon-repeat-one" /></svg>
+          </button>
+        </div>
+
+        <button
+          id="downloadTrack"
+          class="btn-ghost download-track"
+          type="button"
+          data-hook="download-track"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
+          <span>Descargar canción</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="downloadBanner" class="download-banner" role="status" aria-live="polite" hidden>
+      <span id="downloadBannerLabel" class="download-banner-label">Descargando…</span>
+      <span id="downloadBannerCount" class="download-banner-count">0 / 0</span>
+      <div class="download-banner-track" aria-hidden="true">
+        <div id="downloadBannerFill" class="download-banner-fill"></div>
+      </div>
+      <button id="downloadCancel" class="download-cancel" type="button">Cancelar</button>
+    </div>
+
+    <!-- Modal de Ajustes / Servidor -->
+    <div id="settingsModal" class="modal-overlay" hidden>
+      <div id="settingsBackdrop" class="modal-backdrop"></div>
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settingsTitle"
+        tabindex="-1"
+      >
+        <div class="modal-head">
+          <h2 id="settingsTitle" class="modal-title">Servidor y Almacenamiento</h2>
+          <button id="settingsClose" class="icon-btn" type="button" aria-label="Cerrar ajustes">
+            <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+          </button>
+        </div>
+
+        <form id="settingsForm" class="modal-body" autocomplete="off">
+          <label class="field-label" for="apiBaseInput">URL del Backend (API)</label>
+          <input
+            id="apiBaseInput"
+            class="field-input"
+            type="url"
+            inputmode="url"
+            placeholder="https://tu-backend.onrender.com"
+            spellcheck="false"
+          />
+          <p id="settingsServerInfo" class="field-hint">Comprobando conexión…</p>
+
+          <div class="modal-actions">
+            <button id="apiResetBtn" class="btn-ghost" type="button">Restablecer</button>
+            <button id="apiSaveBtn" class="btn-primary btn-sm" type="submit">Guardar y probar</button>
+          </div>
+        </form>
+
+        <div class="modal-divider"></div>
+
+        <div class="modal-storage">
+          <div class="modal-storage-text">
+            <span class="field-label">Descargas offline</span>
+            <p id="settingsStorageInfo" class="field-hint">Calculando espacio…</p>
+          </div>
+          <button id="clearAllDownloadsBtn" class="btn-ghost btn-danger" type="button">
+            Vaciar descargas
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Confirmación -->
+    <div id="confirmModal" class="modal-overlay" hidden>
+      <div id="confirmBackdrop" class="modal-backdrop"></div>
+      <div
+        class="modal-card modal-card-sm"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirmTitle"
+        aria-describedby="confirmMessage"
+        tabindex="-1"
+      >
+        <h2 id="confirmTitle" class="modal-title">Confirmar</h2>
+        <p id="confirmMessage" class="confirm-message"></p>
+        <div class="modal-actions">
+          <button id="confirmCancel" class="btn-ghost" type="button">Cancelar</button>
+          <button id="confirmOk" class="btn-primary btn-sm" type="button">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
