@@ -47,3 +47,34 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+tasks.configureEach {
+    if (name == "assembleRelease") {
+        doLast {
+            val releaseApk = layout.buildDirectory.file("outputs/apk/release/app-release.apk").get().asFile
+            if (!releaseApk.exists()) return@doLast
+
+            val mobileRoot = rootProject.projectDir.parentFile
+            val newestDir = File(mobileRoot, "releases/newest").apply { mkdirs() }
+            val historyDir = File(mobileRoot, "build/app/outputs/flutter-apk/history").apply { mkdirs() }
+
+            // 1. Actualizar siempre la versión más reciente
+            val newestApk = File(newestDir, "sonora-latest.apk")
+            releaseApk.copyTo(newestApk, overwrite = true)
+
+            // 2. Guardar en historial con timestamp y mantener máximo 3 APKs
+            val timestamp = System.currentTimeMillis()
+            val version = project.findProperty("versionName")?.toString() ?: "1.0.0"
+            val historyApk = File(historyDir, "sonora-v$version-$timestamp.apk")
+            releaseApk.copyTo(historyApk, overwrite = true)
+
+            val allHistory = historyDir.listFiles { f -> f.isFile && f.extension == "apk" }
+                ?.sortedByDescending { it.lastModified() }
+                ?: emptyList()
+            allHistory.drop(3).forEach { it.delete() }
+
+            println("Sonora APK -> newest: ${newestApk.absolutePath}")
+            println("Sonora APK -> history (${minOf(allHistory.size, 3)}/3): ${historyApk.name}")
+        }
+    }
+}
